@@ -1,0 +1,65 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "saves": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && (!newData.exists() || !data.exists() || newData.child('rev').val() > data.child('rev').val())",
+        ".validate": "newData.hasChildren(['rev', 'dev', 'at', 'sv'])",
+        "rev": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000000000" },
+        "dev": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "at": { ".validate": "newData.val() === now" },
+        "sv": { ".validate": "newData.isString() && newData.val().length <= 20000" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "players": {
+      ".read": "auth != null",
+      ".indexOn": "t",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['n', 't', 'b', 'k', 'w', 'l'])",
+        "n": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16" },
+        "t": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000" },
+        "b": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000" },
+        "k": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 16" },
+        "w": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000" },
+        "l": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "rooms": {
+      "$code": {
+        ".validate": "$code.matches(/^[A-HJ-NP-Z2-9]{6}$/)",
+        "peers": {
+          ".read": "auth != null",
+          "$peer": {
+            ".write": "auth != null && (!data.exists() || data.child('by').val() === auth.uid) && (!newData.exists() || newData.child('by').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['by']) && $peer.length <= 24",
+            "by": { ".validate": "newData.isString()" },
+            "lb": { ".validate": "newData.isString() && newData.val().length <= 300" },
+            "ch": { ".validate": "newData.isString() && newData.val().length <= 600" },
+            "re": { ".validate": "newData.isString() && newData.val().length <= 100" },
+            "$other": { ".validate": false }
+          }
+        },
+        "wire": {
+          "$peer": {
+            ".read": "auth != null",
+            ".write": "auth != null && (!data.exists() || data.child('by').val() === auth.uid) && (!newData.exists() || newData.child('by').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['by']) && $peer.length <= 24",
+            "by": { ".validate": "newData.isString()" },
+            "m": { ".validate": "newData.isString() && newData.val().length <= 8000" },
+            "e": { ".validate": "newData.isString() && newData.val().length <= 200" },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
